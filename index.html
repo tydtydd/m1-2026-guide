@@ -912,7 +912,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
   </div>
   <div class="pane" id="p2">
    <p class="wz-q">好きな芸人を1〜3組選んでください</p>
-   <p class="note" style="margin-top:-8px">2018年以降にM-1決勝に出たコンビから選べます（今年の決勝進出コンビと、敗者復活戦に出るコンビは除いています）。2018年以降で初めて決勝に出た年ごとに、新しい年から並べています。</p>
+   <p class="note" style="margin-top:-8px">2018年以降にM-1決勝に出たコンビから選べます（今年の決勝進出コンビと、敗者復活戦に出るコンビは除いています）。最後に決勝に出た年ごとに、新しい年から並べています。</p>
    <div class="refs" id="refs"></div>
    <div class="pickbar" id="pickbar"><span class="note" id="ref-n">1〜3組選んでください</span><button class="btn" id="go2" disabled>推しを探す<span class="arw">→</span></button></div>
    <div id="r2"></div>
@@ -1423,8 +1423,9 @@ const KN={shabe:1,both:3,konto:5},PN={calm:1,std:3,hot:5};
 const featC=c=>({k:KN[c.ax.k]??null,c:c.ax.c,p:PN[c.ax.p]??null,lang:c.ex?.lang??null,mv:c.ex?.mv??null,st:c.ex?.st??null,poi:!!c.ex?.poi});
 const featR=a=>({k:KN[a[0]]??null,c:a[1],p:a[2],lang:a[3],mv:a[4],st:a[5],poi:!!a[6]});
 const known=f=>["k","c","p","lang","mv","st"].filter(x=>f[x]!=null).length;
+/* 選択肢は、そのコンビが最後に決勝に出た年の行に置く */const LASTY={};Object.keys(JUDGE).forEach(y=>JUDGE[y].r.forEach(([n])=>{LASTY[n]=Math.max(LASTY[n]||0,+y)}));
 const REF=[];REFY.forEach(([y,s])=>s.split(",").forEach(n=>{const c=C.find(x=>x.n===n);const f=c?featC(c):(REFAX[n]?featR(REFAX[n]):null);
- if(LB[n]&&Object.keys(LB[n]).length&&!C.some(x=>x.n===n))REF.push([n,f||{},y])}));
+ if(LB[n]&&Object.keys(LB[n]).length&&!C.some(x=>x.n===n))REF.push([n,f||{},LASTY[n]||y])}));
 const FAMOUS=["霜降り明星","ミルクボーイ","かまいたち","錦鯉","令和ロマン","マユリカ","エバース","ドンデコルテ","たくろう","マヂカルラブリー","ニューヨーク","さや香","ヤーレンズ"].filter(n=>REF.some(r=>r[0]===n));
 const optB=([r,i])=>`<button class="opt" data-i="${i}" aria-pressed="false">${esc(r[0])}${REFNOTE[r[0]]?`<small>（${REFNOTE[r[0]]}）</small>`:""}</button>`;
 $("#refs").innerHTML=[...REFY].reverse().map(([y])=>{const L=REF.map((r,i)=>[r,i]).filter(([r])=>r[2]===y);return L.length?`<div class="ref-y"><span class="num">${y}</span><div class="refs-row">${L.map(optB).join("")}</div></div>`:""}).join("");
